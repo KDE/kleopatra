@@ -538,13 +538,14 @@ private:
         return IO_handler<true>(ctx, line, &Private::messages);
     }
 
-    static gpg_error_t file_handler(assuan_context_t ctx_, char *line)
+    template<typename FileNameDecoder>
+    static gpg_error_t file_handler(assuan_context_t ctx_, char *line, FileNameDecoder decodeFileName)
     {
         Q_ASSERT(assuan_get_pointer(ctx_));
         AssuanServerConnection::Private &conn = *static_cast<AssuanServerConnection::Private *>(assuan_get_pointer(ctx_));
 
         try {
-            const QFileInfo fi(QFile::decodeName(hexdecode(line).c_str()));
+            const QFileInfo fi(decodeFileName(hexdecode(line)));
             if (!fi.isAbsolute()) {
                 throw Exception(gpg_error(GPG_ERR_INV_ARG), i18n("Only absolute file paths are allowed"));
             }
@@ -565,6 +566,20 @@ private:
         } catch (...) {
             return assuan_process_done_msg(conn.ctx.get(), gpg_error(GPG_ERR_UNEXPECTED), i18n("unknown exception caught").toUtf8().constData());
         }
+    }
+
+    static gpg_error_t file_handler_native_encoding(assuan_context_t ctx_, char *line)
+    {
+        return file_handler(ctx_, line, [](const std::string &localFileName) {
+            return QFile::decodeName(localFileName.c_str());
+        });
+    }
+
+    static gpg_error_t file_handler_utf8_encoding(assuan_context_t ctx_, char *line)
+    {
+        return file_handler(ctx_, line, [](const std::string &utf8FileName) {
+            return QString::fromStdString(utf8FileName);
+        });
     }
 
     static bool parse_informative(const char *&begin, GpgME::Protocol &protocol)
@@ -835,8 +850,10 @@ AssuanServerConnection::Private::Private(assuan_fd_t fd_, const std::vector<std:
         throw Exception(err, "register \"MESSAGE\" handler");
     if (const gpg_error_t err = assuan_register_command(ctx.get(), "OUTPUT", output_handler, ""))
         throw Exception(err, "register \"OUTPUT\" handler");
-    if (const gpg_error_t err = assuan_register_command(ctx.get(), "FILE", file_handler, ""))
+    if (const gpg_error_t err = assuan_register_command(ctx.get(), "FILE", file_handler_native_encoding, ""))
         throw Exception(err, "register \"FILE\" handler");
+    if (const gpg_error_t err = assuan_register_command(ctx.get(), "FILEUTF8", file_handler_utf8_encoding, ""))
+        throw Exception(err, "register \"FILEUTF8\" handler");
 
     // register user-defined commands:
     for (std::shared_ptr<AssuanCommandFactory> fac : std::as_const(factories))
