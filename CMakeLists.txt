@@ -50,8 +50,8 @@ option(DISABLE_KWATCHGNUPG "Don't build the kwatchgnupg tool [default=OFF]" OFF)
 
 # Standalone build. Find / include everything necessary.
 set(KF_MIN_VERSION "6.30.0")
-set(LIBKLEO_VERSION "6.8.90")
-set(MIMETREEPARSER_VERSION "6.8.90")
+set(LIBKLEO_VERSION "6.9.0")
+set(MIMETREEPARSER_VERSION "6.9.0")
 set(PIM_MIN_VERSION "6.7.0")
 set(QT_REQUIRED_VERSION "6.7.0")
 set(GPGME_REQUIRED_VERSION "2.0.0")
