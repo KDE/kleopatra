@@ -19,6 +19,7 @@
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QApplication>
 #include <QButtonGroup>
@@ -186,7 +187,11 @@ private:
     {
         KConfigGroup cfgGroup(KSharedConfig::openStateConfig(), QStringLiteral("RevokeKeyDialog"));
         cfgGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        cfgGroup.syncNow();
+#else
         cfgGroup.sync();
+#endif
     }
 
     void restoreGeometry(const QSize &defaultSize = {})

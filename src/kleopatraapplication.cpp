@@ -64,6 +64,7 @@
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KWindowSystem>
+#include <kconfig_version.h>
 
 #if __has_include(<KWaylandExtras>)
 #include <KWaylandExtras>
@@ -431,7 +432,11 @@ void KleopatraApplication::init()
 
     // Sync config when we are about to quit
     connect(this, &QApplication::aboutToQuit, this, []() {
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        KSharedConfig::openConfig()->syncNow();
+#else
         KSharedConfig::openConfig()->sync();
+#endif
     });
 }
 

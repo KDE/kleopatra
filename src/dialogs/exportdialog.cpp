@@ -22,6 +22,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <Libkleo/Formatting>
 
@@ -192,7 +193,11 @@ ExportDialog::~ExportDialog()
 {
     KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("ExportDialog"));
     dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    dialog.syncNow();
+#else
     dialog.sync();
+#endif
 }
 
 void ExportDialog::setKey(const GpgME::Key &key, unsigned int flags)

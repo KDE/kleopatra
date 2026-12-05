@@ -13,6 +13,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QDir>
 #include <QFileDialog>
@@ -32,7 +33,11 @@ static void update(const QString &fname, const QString &id)
     if (!fname.isEmpty()) {
         KConfigGroup config{KSharedConfig::openStateConfig(), u"File System Locations"_s};
         config.writePathEntry(id, QFileInfo(fname).absolutePath());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        config.syncNow();
+#else
         config.sync();
+#endif
     }
 }
 

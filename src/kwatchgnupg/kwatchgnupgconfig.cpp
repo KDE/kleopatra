@@ -13,6 +13,7 @@
 #include <KLocalization>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QGroupBox>
@@ -89,7 +90,11 @@ void KWatchGnuPGConfig::saveConfig()
     KConfigGroup logWindow(KSharedConfig::openConfig(), QStringLiteral("LogWindow"));
     logWindow.writeEntry("MaxLogLen", mLoglenSB->value());
 
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    KSharedConfig::openConfig()->syncNow();
+#else
     KSharedConfig::openConfig()->sync();
+#endif
 
     mButtonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
 }

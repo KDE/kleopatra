@@ -12,6 +12,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -37,5 +38,9 @@ void ApplicationState::setLastUsedExportDirectory(const QString &path)
     const QFileInfo fi{path};
     KConfigGroup stateConfig{KSharedConfig::openStateConfig(), QLatin1StringView("Export")};
     stateConfig.writeEntry("LastDirectory", fi.isDir() ? fi.absoluteFilePath() : fi.absolutePath());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    stateConfig.syncNow();
+#else
     stateConfig.sync();
+#endif
 }

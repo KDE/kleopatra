@@ -19,6 +19,7 @@
 #include <KProcess>
 #include <KStandardGuiItem>
 #include <QPushButton>
+#include <kconfig_version.h>
 
 #include <KSharedConfig>
 #include <QByteArray>
@@ -88,7 +89,11 @@ private:
     {
         KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("DumpCrlCacheDialog"));
         dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        dialog.syncNow();
+#else
         dialog.sync();
+#endif
     }
 
     struct Ui {

@@ -32,6 +32,7 @@
 #include <QAction>
 #include <QInputDialog>
 #include <QTabWidget>
+#include <kconfig_version.h>
 
 #include <QAbstractProxyModel>
 #include <QHeaderView>
@@ -117,7 +118,11 @@ public:
     void closePage()
     {
         m_configGroup.deleteGroup();
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        m_configGroup.syncNow();
+#else
         m_configGroup.sync();
+#endif
     }
 
     KConfigGroup configGroup() const
@@ -231,7 +236,11 @@ void Page::setStringFilter(const QString &filter)
     }
     KeyTreeView::setStringFilter(filter);
     m_configGroup.writeEntry(STRING_FILTER_ENTRY, stringFilter());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    m_configGroup.syncNow();
+#else
     m_configGroup.sync();
+#endif
 }
 
 void Page::setKeyFilter(const std::shared_ptr<KeyFilter> &filter)
@@ -246,7 +255,11 @@ void Page::setKeyFilter(const std::shared_ptr<KeyFilter> &filter)
         Q_EMIT titleChanged(newTitle);
     }
     m_configGroup.writeEntry(KEY_FILTER_ENTRY, keyFilter() ? keyFilter()->id() : QString());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    m_configGroup.syncNow();
+#else
     m_configGroup.sync();
+#endif
 }
 
 void Page::setTitle(const QString &t)
@@ -263,7 +276,11 @@ void Page::setTitle(const QString &t)
     if (oldTitle != newTitle) {
         Q_EMIT titleChanged(newTitle);
         m_configGroup.writeEntry(TITLE_ENTRY, m_title);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        m_configGroup.syncNow();
+#else
         m_configGroup.sync();
+#endif
     }
 }
 
@@ -292,7 +309,11 @@ void Page::setHierarchicalView(bool on)
     }
     KeyTreeView::setHierarchicalView(on);
     m_configGroup.writeEntry(HIERARCHICAL_VIEW_ENTRY, on);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    m_configGroup.syncNow();
+#else
     m_configGroup.sync();
+#endif
 }
 
 namespace
@@ -621,7 +642,11 @@ void TabWidget::Private::slotNewTab()
     auto group = KSharedConfig::openStateConfig()->group(QStringLiteral("%1:View %2").arg(configKey, QUuid::createUuid().toString()));
     Page *page = new Page(QString(), QStringLiteral("all-certificates"), QString(), nullptr, QString(), nullptr, group, keyTreeViewOptions);
     group.writeEntry(KEY_FILTER_ENTRY, QStringLiteral("all-certificates"));
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
     group.sync();
+#endif
     addView(page, currentPage());
     tabWidget->setCurrentIndex(tabWidget->count() - 1);
     q->saveViews();
@@ -985,7 +1010,11 @@ QAbstractItemView *TabWidget::addView(const QString &title, const QString &id, c
     auto group = KSharedConfig::openStateConfig()->group(QStringLiteral("%1:View %2").arg(d->configKey, QUuid::createUuid().toString()));
     Page *page = new Page(title, id, text, nullptr, QString(), nullptr, group, d->keyTreeViewOptions);
     group.writeEntry(KEY_FILTER_ENTRY, id);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
     group.sync();
+#endif
     QMetaObject::invokeMethod(
         this,
         [page, group]() {
@@ -1111,7 +1140,11 @@ void TabWidget::saveViews()
         }
     }
     d->config->group(d->configKey).writeEntry("Tabs", tabs);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    d->config->syncNow();
+#else
     d->config->sync();
+#endif
 }
 
 void TabWidget::connectSearchBar(SearchBar *sb)

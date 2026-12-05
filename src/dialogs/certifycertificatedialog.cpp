@@ -24,6 +24,7 @@
 #include <KMessageBox>
 #include <KSharedConfig>
 #include <KStandardGuiItem>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
@@ -73,7 +74,11 @@ CertifyCertificateDialog::~CertifyCertificateDialog()
 {
     KConfigGroup cfgGroup(KSharedConfig::openStateConfig(), QStringLiteral("CertifyDialog"));
     cfgGroup.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfgGroup.syncNow();
+#else
     cfgGroup.sync();
+#endif
 }
 
 void CertifyCertificateDialog::setCertificateToCertify(const Key &key, const std::vector<GpgME::UserID> &uids)

@@ -21,6 +21,7 @@
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <KStandardAction>
+#include <kconfig_version.h>
 
 #include <QLabel>
 #include <QStatusBar>
@@ -60,7 +61,11 @@ void SmartCardWindow::Private::saveLayout()
 {
     KConfigGroup configGroup(KSharedConfig::openStateConfig(), QLatin1StringView("SmartCardWindow"));
     configGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    configGroup.syncNow();
+#else
     configGroup.sync();
+#endif
 }
 
 void SmartCardWindow::Private::restoreLayout(const QSize &defaultSize)

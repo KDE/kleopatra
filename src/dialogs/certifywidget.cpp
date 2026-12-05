@@ -25,6 +25,7 @@
 #include <KMessageWidget>
 #include <KSeparator>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <Libkleo/Algorithm>
 #include <Libkleo/AnimatedExpander>
@@ -417,7 +418,11 @@ public:
             break;
         }
         }
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        conf.syncNow();
+#else
         conf.sync();
+#endif
     }
 
     void setMode(Mode mode)

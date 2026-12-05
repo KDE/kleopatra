@@ -48,6 +48,7 @@
 #include <KMessageWidget>
 #include <KSeparator>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 using namespace Kleo;
 using namespace Kleo::Dialogs;
@@ -248,7 +249,11 @@ SignEncryptWidget::SignEncryptWidget(QWidget *parent, bool sigEncExclusive)
             updateOp();
             d->updateExpiryMessages(d->mSignKeyExpiryMessage, signUserId(), ExpiryChecker::OwnSigningKey);
             d->mStateConfig->group(u"SignEncryptWidget"_s).writeEntry(u"SignAsChecked"_s, checked);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            d->mStateConfig->syncNow();
+#else
             d->mStateConfig->sync();
+#endif
         });
         connect(d->mSigSelect, &UserIDSelectionCombo::currentKeyChanged, this, [this]() {
             d->updateMutualExclusiveSignEncrypt(Operation::Sign);
@@ -296,7 +301,11 @@ SignEncryptWidget::SignEncryptWidget(QWidget *parent, bool sigEncExclusive)
             updateOp();
             d->updateExpiryMessages(d->mEncryptToSelfKeyExpiryMessage, selfUserId(), ExpiryChecker::OwnEncryptionKey);
             d->mStateConfig->group(u"SignEncryptWidget"_s).writeEntry(u"EncryptForMeChecked"_s, checked);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            d->mStateConfig->syncNow();
+#else
             d->mStateConfig->sync();
+#endif
         });
 
         lay->addSpacing(style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing) * 3);
@@ -351,7 +360,11 @@ SignEncryptWidget::SignEncryptWidget(QWidget *parent, bool sigEncExclusive)
             }
             updateOp();
             d->mStateConfig->group(u"SignEncryptWidget"_s).writeEntry(u"EncryptForOthersChecked"_s, checked);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            d->mStateConfig->syncNow();
+#else
             d->mStateConfig->sync();
+#endif
         });
         connect(d->mSymmetric, &QCheckBox::toggled, this, [this](bool checked) {
             if (checked) {
@@ -359,7 +372,11 @@ SignEncryptWidget::SignEncryptWidget(QWidget *parent, bool sigEncExclusive)
             }
             updateOp();
             d->mStateConfig->group(u"SignEncryptWidget"_s).writeEntry(u"EncryptSymmetricChecked"_s, checked);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            d->mStateConfig->syncNow();
+#else
             d->mStateConfig->sync();
+#endif
         });
 
         // Ensure that the d->mSigChk is aligned together with the encryption check boxes.

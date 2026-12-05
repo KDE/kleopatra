@@ -21,6 +21,7 @@
 #include <KMessageBox>
 #include <KSharedConfig>
 #include <KStandardGuiItem>
+#include <kconfig_version.h>
 
 #include <QCursor>
 #include <QDialogButtonBox>
@@ -80,7 +81,11 @@ public:
     {
         KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("DeleteCertificatesDialog"));
         dialog.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        dialog.syncNow();
+#else
         dialog.sync();
+#endif
     }
 
     void checkGroups(const std::vector<Key> &keys)

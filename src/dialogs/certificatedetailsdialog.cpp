@@ -18,6 +18,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -114,7 +115,11 @@ void CertificateDetailsDialog::writeConfig()
 {
     KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("CertificateDetailsDialog"));
     dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    dialog.syncNow();
+#else
     dialog.sync();
+#endif
 }
 
 namespace

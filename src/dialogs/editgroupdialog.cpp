@@ -30,6 +30,7 @@
 #include <KSeparator>
 #include <KSharedConfig>
 #include <KStandardGuiItem>
+#include <kconfig_version.h>
 
 #include <QApplication>
 #include <QComboBox>
@@ -383,7 +384,11 @@ private:
         KConfigGroup configGroup(KSharedConfig::openConfig(), QStringLiteral("EditGroupDialog"));
         configGroup.writeEntry("Size", q->size());
 
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        configGroup.syncNow();
+#else
         configGroup.sync();
+#endif
     }
 
     void restoreLayout(const QSize &defaultSize)

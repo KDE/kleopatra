@@ -19,6 +19,7 @@
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <KStandardGuiItem>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QLabel>
@@ -95,7 +96,11 @@ private:
     {
         KConfigGroup configGroup(KSharedConfig::openStateConfig(), QStringLiteral("GroupDetailsDialog"));
         configGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        configGroup.syncNow();
+#else
         configGroup.sync();
+#endif
     }
 
     void restoreLayout(const QSize &defaultSize)

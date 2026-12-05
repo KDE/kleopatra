@@ -22,6 +22,7 @@
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <QTemporaryFile>
+#include <kconfig_version.h>
 
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -117,7 +118,11 @@ public:
     {
         KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("ResultDialog"));
         dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        dialog.syncNow();
+#else
         dialog.sync();
+#endif
     }
 
 private:

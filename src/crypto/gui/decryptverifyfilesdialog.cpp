@@ -31,6 +31,7 @@
 #include <KMessageBox>
 #include <KSharedConfig>
 #include <MimeTreeParserWidgets/MessageViewerDialog>
+#include <kconfig_version.h>
 
 using namespace Kleo;
 using namespace Kleo::Crypto;
@@ -192,7 +193,11 @@ void DecryptVerifyFilesDialog::writeConfig()
 {
     KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("DecryptVerifyFilesDialog"));
     dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    dialog.syncNow();
+#else
     dialog.sync();
+#endif
 }
 
 void DecryptVerifyFilesDialog::showContent(const std::shared_ptr<const Task::Result> &result)

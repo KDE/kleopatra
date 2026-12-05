@@ -33,6 +33,7 @@
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QGpgME/CryptoConfig>
 #include <QGpgME/Protocol>
@@ -158,7 +159,11 @@ void UpdateNotification::checkUpdate(QWidget *parent, bool force)
         UpdateNotification notifier(parent, newVersion);
         notifier.exec();
         updatecfg.writeEntry("LastShown", QDateTime::currentDateTime());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        updatecfg.syncNow();
+#else
         updatecfg.sync();
+#endif
     } else {
         qCDebug(KLEOPATRA_LOG) << "No update for:" << current;
         if (force) {

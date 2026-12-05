@@ -25,6 +25,7 @@
 #include <Libkleo/Formatting>
 
 #include <KMime/Types>
+#include <kconfig_version.h>
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -78,7 +79,11 @@ public:
     {
         KConfigGroup config(KSharedConfig::openStateConfig(), QStringLiteral("DecryptVerifyEMailWizard"));
         config.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        config.syncNow();
+#else
         config.sync();
+#endif
     }
 
 public Q_SLOTS:

@@ -18,6 +18,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -136,7 +137,11 @@ ImportedCertificatesDialog::ImportedCertificatesDialog(const std::vector<ImportR
     connect(this, &QDialog::finished, this, [this]() {
         KConfigGroup config(KSharedConfig::openStateConfig(), QStringLiteral("ImportedCertificatesDialog"));
         config.writeEntry("Size", this->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        config.syncNow();
+#else
         config.sync();
+#endif
     });
     show();
 }

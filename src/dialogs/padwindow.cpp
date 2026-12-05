@@ -11,6 +11,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 using namespace Kleo;
 
@@ -39,7 +40,11 @@ void PadWindow::Private::saveLayout()
 {
     KConfigGroup configGroup(KSharedConfig::openStateConfig(), QLatin1StringView("PadWindow"));
     configGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    configGroup.syncNow();
+#else
     configGroup.sync();
+#endif
 }
 
 void PadWindow::Private::restoreLayout(const QSize &defaultSize)

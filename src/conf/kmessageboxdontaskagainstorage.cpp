@@ -6,6 +6,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 bool KMessageBoxDontAskAgainConfigStorage::shouldBeShownTwoActions(const QString &dontShowAgainName, KMessageBox::ButtonCode &result)
 {
@@ -36,7 +37,11 @@ void KMessageBoxDontAskAgainConfigStorage::saveDontShowAgainTwoActions(const QSt
     }
     KConfigGroup cg(KMessageBox_againConfig ? KMessageBox_againConfig : KSharedConfig::openConfig().data(), QStringLiteral("Notification Messages"));
     cg.writeEntry(dontShowAgainName, result == KMessageBox::PrimaryAction, flags);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cg.syncNow();
+#else
     cg.sync();
+#endif
 }
 
 void KMessageBoxDontAskAgainConfigStorage::saveDontShowAgainContinue(const QString &dontShowAgainName)
@@ -47,7 +52,11 @@ void KMessageBoxDontAskAgainConfigStorage::saveDontShowAgainContinue(const QStri
     }
     KConfigGroup cg(KMessageBox_againConfig ? KMessageBox_againConfig : KSharedConfig::openConfig().data(), QStringLiteral("Notification Messages"));
     cg.writeEntry(dontShowAgainName, false, flags);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cg.syncNow();
+#else
     cg.sync();
+#endif
 }
 
 void KMessageBoxDontAskAgainConfigStorage::enableAllMessages()
@@ -79,5 +88,9 @@ void KMessageBoxDontAskAgainConfigStorage::enableMessage(const QString &dontShow
     KConfigGroup cg(config, QStringLiteral("Notification Messages"));
 
     cg.deleteEntry(dontShowAgainName);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    config->syncNow();
+#else
     config->sync();
+#endif
 }

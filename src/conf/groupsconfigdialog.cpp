@@ -23,6 +23,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -60,7 +61,11 @@ void GroupsConfigDialog::Private::saveLayout()
 {
     KConfigGroup configGroup(KSharedConfig::openStateConfig(), QLatin1StringView("GroupsConfigDialog"));
     configGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    configGroup.syncNow();
+#else
     configGroup.sync();
+#endif
 }
 
 void GroupsConfigDialog::Private::restoreLayout(const QSize &defaultSize)

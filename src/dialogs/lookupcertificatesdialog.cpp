@@ -25,6 +25,7 @@
 #include <KLocalizedString>
 #include <KSeparator>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QDialogButtonBox>
 #include <QGridLayout>
@@ -321,7 +322,11 @@ void LookupCertificatesDialog::Private::writeConfig()
 {
     KConfigGroup configGroup(KSharedConfig::openStateConfig(), QStringLiteral("LookupCertificatesDialog"));
     configGroup.writeEntry("Size", q->size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    configGroup.syncNow();
+#else
     configGroup.sync();
+#endif
 }
 
 static QString guidanceText(LookupCertificatesDialog::QueryMode mode)

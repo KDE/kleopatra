@@ -16,6 +16,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <QRegularExpression>
+#include <kconfig_version.h>
 
 #include <QByteArray>
 #include <QHash>
@@ -88,7 +89,11 @@ void KConfigBasedRecipientPreferences::Private::writePrefs()
             group.writeEntry("cmsCertificate", cms);
         }
     }
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    m_config->syncNow();
+#else
     m_config->sync();
+#endif
     m_dirty = false;
 }
 void KConfigBasedRecipientPreferences::Private::ensurePrefsParsed() const
@@ -189,7 +194,11 @@ void KConfigBasedSigningPreferences::Private::writePrefs()
     KConfigGroup group(m_config, QStringLiteral("SigningPreferences"));
     group.writeEntry("pgpSigningCertificate", pgpSigningCertificate);
     group.writeEntry("cmsSigningCertificate", cmsSigningCertificate);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    m_config->syncNow();
+#else
     m_config->sync();
+#endif
     m_dirty = false;
 }
 

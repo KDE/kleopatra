@@ -30,6 +30,7 @@
 #include <KSeparator>
 #include <KSharedConfig>
 #include <KTitleWidget>
+#include <kconfig_version.h>
 
 #include <Libkleo/Compliance>
 #include <Libkleo/FileNameRequester>
@@ -746,7 +747,11 @@ void SignEncryptFilesDialog::writeConfig()
 {
     KConfigGroup dialog(KSharedConfig::openStateConfig(), QStringLiteral("SignEncryptFilesWizard"));
     dialog.writeEntry("Size", size());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    dialog.syncNow();
+#else
     dialog.sync();
+#endif
 }
 
 #include "signencryptfilesdialog.moc"

@@ -8,6 +8,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -41,7 +42,11 @@ static void migrateGroupState(const QString &configName, const QString &name)
                 newGroup.writeEntry(key, group.readEntry(key));
             }
         }
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        newGroup.syncNow();
+#else
         newGroup.sync();
+#endif
         uuids += newGroup.name();
     }
     if (!uuids.isEmpty()) {
@@ -124,7 +129,11 @@ static void removeFilterNames(const QString &fileName)
         }
     }
     if (config.isDirty()) {
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        config.syncNow();
+#else
         config.sync();
+#endif
         qCInfo(KLEOPATRA_LOG) << "Removed filter names from" << config.name();
     }
 }
@@ -136,7 +145,11 @@ void Migration::migrate()
         migrateGroupState({}, QStringLiteral("KeyList"));
         migrateGroupState(QStringLiteral("kleopatracertificateselectiondialogrc"), QStringLiteral("CertificateSelectionDialog"));
         migrations.writeEntry("01-key-list-layout", true);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        migrations.syncNow();
+#else
         migrations.sync();
+#endif
     }
 
     // Migrate kleopatragroupsrc from old location to GNUPGHOME/kleopatra/

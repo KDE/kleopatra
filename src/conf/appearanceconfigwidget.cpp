@@ -26,6 +26,7 @@
 #include <KLocalizedString>
 #include <KMessageWidget>
 #include <KSeparator>
+#include <kconfig_version.h>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -714,7 +715,11 @@ void AppearanceConfigWidget::save()
         auto configGroup = item->data(ConfigGroupRole).value<KConfigGroup>();
         save_to_config(item, configGroup, d->getSystemGroup(configGroup));
     }
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    config->syncNow();
+#else
     config->sync();
+#endif
     KeyFilterManager::instance()->reload();
 }
 
