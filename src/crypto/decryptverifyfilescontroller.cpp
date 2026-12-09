@@ -566,8 +566,9 @@ void DecryptVerifyFilesController::Private::onDialogFinished(int result)
         // Without workdir there is nothing to move.
         const QDir workdir(m_workDir->path());
         const QDir outDir(m_dialog->outputLocation());
-        qCDebug(KLEOPATRA_LOG) << workdir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
-        const auto filesAndFoldersToMove = workdir.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
+        const auto filterContentsToMove = QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System;
+        qCDebug(KLEOPATRA_LOG) << workdir.entryList(filterContentsToMove);
+        const auto filesAndFoldersToMove = workdir.entryInfoList(filterContentsToMove);
         const auto fileCount = Kleo::count_if(filesAndFoldersToMove, [](const auto &fi) {
             return !fi.isDir();
         });
@@ -578,8 +579,7 @@ void DecryptVerifyFilesController::Private::onDialogFinished(int result)
                 QString sourcePath = fi.absoluteFilePath();
                 if (filesAndFoldersToMove.size() == 1) {
                     // check if the archive contained a single folder (look for any entries including hidden files and broken symlinks)
-                    const QFileInfoList topLevelArchiveEntries =
-                        QDir{sourcePath}.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+                    const QFileInfoList topLevelArchiveEntries = QDir{sourcePath}.entryInfoList(filterContentsToMove);
                     if ((topLevelArchiveEntries.size() == 1) && topLevelArchiveEntries.front().isDir()
                         && (topLevelArchiveEntries.front().fileName() == fi.fileName())) {
                         // optimization for a single archive containing a single folder that's named like the archive:
