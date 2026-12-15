@@ -456,7 +456,7 @@ CertificateLineEdit *SignEncryptWidget::Private::insertRecipientWidget(Certifica
     const RecipientWidgets recipient{new CertificateLineEdit{mModel, KeyUsage::Encrypt, new EncryptCertificateFilter{mCurrentProto}, q}, new KMessageWidget{q}};
     recipient.edit->setAccessibleNameOfLineEdit(i18nc("text for screen readers", "recipient key"));
     recipient.edit->setErrorMessageForUnusableKeys(i18nc("@info", "This certificate cannot be used for encryption."));
-    recipient.edit->setEnabled(!KeyCache::instance()->keys().empty() && !Settings().symmetricEncryptionOnly());
+    recipient.edit->setEnabled(mEncOtherChk->isChecked());
     recipient.expiryMessage->setVisible(false);
 
     if (static_cast<unsigned>(index / 2) < mRecpWidgets.size()) {
