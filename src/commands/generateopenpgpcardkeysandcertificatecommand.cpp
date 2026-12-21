@@ -240,8 +240,10 @@ void GenerateOpenPGPCardKeysAndCertificateCommand::Private::generateKey()
     progress->setWindowTitle(i18nc("@title:window", "Generating Keys"));
     progress->setLabelText(i18nc("@label:textbox", "This may take several minutes..."));
     auto workerThread = new GenKeyThread(keyParameters, serialNumber());
-    connect(workerThread, &QThread::finished, q, [this, workerThread, progress] {
-        progress->accept();
+    connect(workerThread, &QThread::finished, q, [this, workerThread, progressGuard = QPointer<QProgressDialog>{progress}] {
+        if (progressGuard) {
+            progressGuard->accept();
+        }
         slotResult(workerThread->error(), workerThread->bkpFile());
         delete workerThread;
     });
