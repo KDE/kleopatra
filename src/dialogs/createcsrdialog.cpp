@@ -20,6 +20,7 @@
 #include <Libkleo/ErrorLabel>
 #include <Libkleo/FormTextInput>
 #include <Libkleo/GnuPG>
+#include <Libkleo/GuiHelpers>
 #include <Libkleo/KeyParameters>
 #include <Libkleo/KeyUsage>
 #include <Libkleo/NameAndEmailWidget>
@@ -532,7 +533,9 @@ public:
         connect(ui.expander, &AnimatedExpander::startExpanding, q, [this]() {
             const auto sh = q->sizeHint();
             const auto margins = q->layout()->contentsMargins();
-            q->resize(std::max(sh.width(), ui.expander->contentWidth() + margins.left() + margins.right()), sh.height() + ui.expander->contentHeight());
+            Kleo::resizeAndKeepVisible(
+                q,
+                QSize{std::max(sh.width(), ui.expander->contentWidth() + margins.left() + margins.right()), sh.height() + ui.expander->contentHeight()});
         });
 
         connect(ui.buttonBox, &QDialogButtonBox::accepted, q, [this]() {
@@ -644,7 +647,7 @@ CreateCSRDialog::CreateCSRDialog(QWidget *parent, Qt::WindowFlags f)
 
     const auto sh = sizeHint();
     const auto margins = layout()->contentsMargins();
-    resize(std::max(sh.width(), d->ui.expander->contentWidth() + margins.left() + margins.right()), sh.height());
+    Kleo::resizeAndKeepVisible(this, QSize{std::max(sh.width(), d->ui.expander->contentWidth() + margins.left() + margins.right()), sh.height()});
 }
 
 CreateCSRDialog::~CreateCSRDialog() = default;
