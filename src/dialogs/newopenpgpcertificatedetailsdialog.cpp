@@ -26,6 +26,7 @@
 #include <Libkleo/Compliance>
 #include <Libkleo/Formatting>
 #include <Libkleo/GnuPG>
+#include <Libkleo/GuiHelpers>
 #include <Libkleo/KeyUsage>
 
 #include <KConfigGroup>
@@ -264,7 +265,9 @@ public:
         connect(ui.expander, &AnimatedExpander::startExpanding, q, [this]() {
             const auto sh = q->sizeHint();
             const auto margins = q->layout()->contentsMargins();
-            q->resize(std::max(sh.width(), ui.expander->contentWidth() + margins.left() + margins.right()), sh.height() + ui.expander->contentHeight());
+            Kleo::resizeAndKeepVisible(
+                q,
+                QSize{std::max(sh.width(), ui.expander->contentWidth() + margins.left() + margins.right()), sh.height() + ui.expander->contentHeight()});
         });
     }
 
@@ -392,7 +395,7 @@ NewOpenPGPCertificateDetailsDialog::NewOpenPGPCertificateDetailsDialog(QWidget *
 {
     const auto sh = sizeHint();
     const auto margins = layout()->contentsMargins();
-    resize(std::max(sh.width(), d->ui.expander->contentWidth() + margins.left() + margins.right()), sh.height());
+    Kleo::resizeAndKeepVisible(this, QSize{std::max(sh.width(), d->ui.expander->contentWidth() + margins.left() + margins.right()), sh.height()});
 }
 
 NewOpenPGPCertificateDetailsDialog::~NewOpenPGPCertificateDetailsDialog() = default;
