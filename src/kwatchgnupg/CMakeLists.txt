@@ -32,6 +32,12 @@ ecm_add_app_icon(kwatchgnupg_SRCS ICONS ${ICONS_SRCS})
 ecm_install_icons(ICONS ${ICONS_SRCS} DESTINATION ${KDE_INSTALL_ICONDIR})
 
 add_executable(kwatchgnupg ${kwatchgnupg_SRCS})
+if(APPLE)
+    set_target_properties(kwatchgnupg PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "GnuPG Log Viewer"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "org.kde.kwatchgnupg"
+    )
+endif()
 if (COMPILE_WITH_UNITY_CMAKE_SUPPORT)
     set_target_properties(kwatchgnupg PROPERTIES UNITY_BUILD ON)
 endif()
